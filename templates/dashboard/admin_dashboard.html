@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — HostelMS{% endblock %}
+
+{% block content %}
+<div class="welcome-banner">
+    <h1>👋 Welcome, {{ current_user.name or 'Admin' }}</h1>
+    <p>Here's an overview of your hostel management system</p>
+</div>
+
+<!-- ── Stats Grid ─────────────────────────────────── -->
+<div class="stats-grid">
+    <div class="stat-card purple">
+        <span class="stat-icon">👨‍🎓</span>
+        <div class="stat-value">{{ stats.total_students }}</div>
+        <div class="stat-label">Total Students</div>
+    </div>
+    <div class="stat-card blue">
+        <span class="stat-icon">👨‍💼</span>
+        <div class="stat-value">{{ stats.total_staff }}</div>
+        <div class="stat-label">Staff Members</div>
+    </div>
+    <div class="stat-card green">
+        <span class="stat-icon">🏠</span>
+        <div class="stat-value">{{ stats.total_hostels }}</div>
+        <div class="stat-label">Hostels</div>
+    </div>
+    <div class="stat-card orange">
+        <span class="stat-icon">🚪</span>
+        <div class="stat-value">{{ stats.total_rooms }}</div>
+        <div class="stat-label">Total Rooms</div>
+    </div>
+    <div class="stat-card blue">
+        <span class="stat-icon">🛏️</span>
+        <div class="stat-value">{{ stats.available_beds }} / {{ stats.total_beds }}</div>
+        <div class="stat-label">Available Beds</div>
+    </div>
+    <div class="stat-card purple">
+        <span class="stat-icon">📋</span>
+        <div class="stat-value">{{ stats.total_bookings }}</div>
+        <div class="stat-label">Total Bookings</div>
+    </div>
+    <div class="stat-card orange">
+        <span class="stat-icon">⏳</span>
+        <div class="stat-value">{{ stats.pending_bookings }}</div>
+        <div class="stat-label">Pending Bookings</div>
+    </div>
+    <div class="stat-card green">
+        <span class="stat-icon">💰</span>
+        <div class="stat-value">${{ "%.2f"|format(stats.total_revenue) }}</div>
+        <div class="stat-label">Total Revenue</div>
+    </div>
+</div>
+
+<!-- ── Grids ──────────────────────────────────────── -->
+<div class="dashboard-grid">
+    <!-- Recent Bookings -->
+    <div class="card">
+        <div class="card-header">
+            <h3>📋 Recent Bookings</h3>
+            <a href="{{ url_for('booking_web_bp.room_booking_page') }}" class="btn btn-sm btn-secondary">View All</a>
+        </div>
+        {% if recent_bookings %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Student</th>
+                        <th>Room</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in recent_bookings %}
+                    <tr>
+                        <td>#{{ b.id }}</td>
+                        <td>{{ b.student.name if b.student else 'N/A' }}</td>
+                        <td>{{ b.room.room_number if b.room else 'N/A' }}</td>
+                        <td><span class="badge badge-{{ b.status|lower }}">{{ b.status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <p>No bookings yet</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Recent Payments -->
+    <div class="card">
+        <div class="card-header">
+            <h3>💳 Recent Payments</h3>
+            <a href="{{ url_for('payment_web_bp.pay_fee_page') }}" class="btn btn-sm btn-secondary">View All</a>
+        </div>
+        {% if recent_payments %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Student</th>
+                        <th>Amount</th>
+                        <th>Method</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in recent_payments %}
+                    <tr>
+                        <td>#{{ p.id }}</td>
+                        <td>{{ p.student.name if p.student else 'N/A' }}</td>
+                        <td>${{ "%.2f"|format(p.amount) }}</td>
+                        <td>{{ p.payment_method or 'N/A' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">💳</div>
+            <p>No payments yet</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- All Users -->
+    <div class="card full-width">
+        <div class="card-header">
+            <h3>👥 Recent Users</h3>
+        </div>
+        {% if all_users %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Joined</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in all_users %}
+                    <tr>
+                        <td>{{ u.name }}</td>
+                        <td>{{ u.email }}</td>
+                        <td><span class="badge badge-{{ u.role|lower }}">{{ u.role }}</span></td>
+                        <td>
+                            {% if u.is_active %}
+                            <span class="badge badge-approved">Active</span>
+                            {% else %}
+                            <span class="badge badge-rejected">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ u.created_at.strftime('%b %d, %Y') if u.created_at else 'N/A' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">👥</div>
+            <p>No users yet</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Room Booking — HostelMS{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display:flex;align-items:center;justify-content:space-between;">
+    <div>
+        <h1>📋 Room Bookings</h1>
+        <p>Create and manage student room bookings</p>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <!-- Booking Form -->
+    <div class="card">
+        <div class="card-header">
+            <h3>➕ New Booking</h3>
+        </div>
+        <form method="POST" action="{{ url_for('booking_web_bp.room_booking_page') }}">
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                <label for="student_id">Student</label>
+                <select name="student_id" id="student_id" required>
+                    <option value="">— Select Student —</option>
+                    {% for s in students %}
+                    <option value="{{ s.id }}">{{ s.name }} ({{ s.email }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                {{ form.room_id.label }}
+                {{ form.room_id() }}
+                {% for error in form.room_id.errors %}
+                <div class="form-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.start_date.label }}
+                {{ form.start_date() }}
+                {% for error in form.start_date.errors %}
+                <div class="form-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.end_date.label }}
+                {{ form.end_date() }}
+                {% for error in form.end_date.errors %}
+                <div class="form-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Create Booking</button>
+        </form>
+    </div>
+
+    <!-- Bookings List -->
+    <div class="card">
+        <div class="card-header">
+            <h3>📑 All Bookings</h3>
+        </div>
+        {% if bookings %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Student</th>
+                        <th>Room</th>
+                        <th>Period</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in bookings %}
+                    <tr>
+                        <td>#{{ b.id }}</td>
+                        <td>{{ b.student.name if b.student else 'N/A' }}</td>
+                        <td>{{ b.room.room_number if b.room else 'N/A' }}</td>
+                        <td>
+                            {% if b.start_date and b.end_date %}
+                            {{ b.start_date.strftime('%b %d') }} — {{ b.end_date.strftime('%b %d, %Y') }}
+                            {% else %}
+                            N/A
+                            {% endif %}
+                        </td>
+                        <td><span class="badge badge-{{ b.status|lower }}">{{ b.status }}</span></td>
+                        <td>
+                            {% if b.status == 'PENDING' %}
+                            <div class="action-row">
+                                <form method="POST" action="{{ url_for('booking_web_bp.approve_booking', booking_id=b.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-success">✓</button>
+                                </form>
+                                <form method="POST" action="{{ url_for('booking_web_bp.reject_booking', booking_id=b.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-danger">✕</button>
+                                </form>
+                            </div>
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <p>No bookings yet</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

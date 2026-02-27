@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Login — HostelMS{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="form-container">
+        <div class="form-card">
+            <h2>🏨 Welcome Back</h2>
+            <p class="form-subtitle">Sign in to your account</p>
+
+            <form method="POST" action="{{ url_for('auth.login') }}">
+                {{ form.hidden_tag() }}
+
+                <div class="form-group">
+                    {{ form.email.label }}
+                    {{ form.email(class="", placeholder="you@example.com") }}
+                    {% for error in form.email.errors %}
+                    <div class="form-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.password.label }}
+                    {{ form.password(class="", placeholder="••••••••") }}
+                    {% for error in form.password.errors %}
+                    <div class="form-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+            </form>
+
+            <div class="auth-links">
+                <a href="{{ url_for('auth.forgot_password') }}">Forgot password?</a>
+                <br><br>
+                Don't have an account? <a href="{{ url_for('auth.register') }}">Register</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

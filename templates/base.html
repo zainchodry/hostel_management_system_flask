@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Hostel Management System — Manage hostels, rooms, bookings and payments.">
+    <title>{% block title %}Hostel Management{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+{% if current_user.is_authenticated %}
+<!-- ── Navbar ──────────────────────────────────────── -->
+<nav class="navbar">
+    <a href="{{ url_for('dashboard_web_bp.dashboard') }}" class="navbar-brand">
+        <span class="brand-icon">🏨</span> HostelMS
+    </a>
+
+    <button class="nav-toggle" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
+
+    <ul class="nav-links" id="navLinks">
+        <li><a href="{{ url_for('dashboard_web_bp.dashboard') }}">📊 Dashboard</a></li>
+
+        {% if current_user.role in ['ADMIN', 'STAFF'] %}
+        <li><a href="{{ url_for('hostel.list_hostels') }}">🏠 Hostels</a></li>
+        <li><a href="{{ url_for('room.create_room') }}">🚪 Add Room</a></li>
+        <li><a href="{{ url_for('booking_web_bp.room_booking_page') }}">📋 Bookings</a></li>
+        <li><a href="{{ url_for('payment_web_bp.pay_fee_page') }}">💳 Payments</a></li>
+        {% endif %}
+
+        <li><a href="{{ url_for('auth.change_password') }}">🔑 Password</a></li>
+    </ul>
+
+    <div class="nav-right">
+        <div class="nav-user">
+            <div class="user-avatar">{{ current_user.name[0]|upper if current_user.name else 'U' }}</div>
+            <span>{{ current_user.name or current_user.email }}</span>
+            <span class="role-badge">{{ current_user.role }}</span>
+        </div>
+        <a href="{{ url_for('auth.logout') }}" class="btn btn-sm btn-secondary">Logout</a>
+    </div>
+</nav>
+{% endif %}
+
+<!-- ── Flash Messages ─────────────────────────────── -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-container">
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }}">
+        <span>{{ message }}</span>
+        <button class="alert-close" onclick="this.parentElement.remove()">✕</button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<!-- ── Main Content ───────────────────────────────── -->
+<main class="main-content">
+    {% block content %}{% endblock %}
+</main>
+
+{% if current_user.is_authenticated %}
+<footer class="footer">
+    &copy; 2026 HostelMS — Hostel Management System
+</footer>
+{% endif %}
+
+</body>
+</html>

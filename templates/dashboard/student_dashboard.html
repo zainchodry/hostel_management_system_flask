@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard — HostelMS{% endblock %}
+
+{% block content %}
+<div class="welcome-banner">
+    <h1>👋 Welcome, {{ current_user.name or 'Student' }}</h1>
+    <p>View your room, bookings, and payment history</p>
+</div>
+
+<!-- ── Stats Grid ─────────────────────────────────── -->
+<div class="stats-grid">
+    <div class="stat-card purple">
+        <span class="stat-icon">📋</span>
+        <div class="stat-value">{{ stats.total_bookings }}</div>
+        <div class="stat-label">My Bookings</div>
+    </div>
+    <div class="stat-card {{ 'green' if stats.active_booking else 'red' }}">
+        <span class="stat-icon">{{ '✅' if stats.active_booking else '❌' }}</span>
+        <div class="stat-value">{{ 'Active' if stats.active_booking else 'None' }}</div>
+        <div class="stat-label">Booking Status</div>
+    </div>
+    <div class="stat-card blue">
+        <span class="stat-icon">🚪</span>
+        <div class="stat-value">{{ stats.room_number }}</div>
+        <div class="stat-label">Room Number</div>
+    </div>
+    <div class="stat-card orange">
+        <span class="stat-icon">💰</span>
+        <div class="stat-value">${{ "%.2f"|format(stats.total_paid) }}</div>
+        <div class="stat-label">Total Paid</div>
+    </div>
+</div>
+
+<!-- ── Room Info ──────────────────────────────────── -->
+{% if room_info %}
+<div class="card mb-3">
+    <div class="card-header">
+        <h3>🏠 My Room Details</h3>
+    </div>
+    <div class="room-info">
+        <div class="info-item">
+            <div class="info-label">Hostel</div>
+            <div class="info-value">{{ stats.hostel_name }}</div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">Room Number</div>
+            <div class="info-value">{{ room_info.room_number }}</div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">Room Capacity</div>
+            <div class="info-value">{{ room_info.capacity }} beds</div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">Monthly Price</div>
+            <div class="info-value">${{ "%.2f"|format(room_info.price_per_month) }}</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- ── Grids ──────────────────────────────────────── -->
+<div class="dashboard-grid">
+    <!-- My Bookings -->
+    <div class="card">
+        <div class="card-header">
+            <h3>📋 Booking History</h3>
+        </div>
+        {% if my_bookings %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Room</th>
+                        <th>Period</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in my_bookings %}
+                    <tr>
+                        <td>#{{ b.id }}</td>
+                        <td>{{ b.room.room_number if b.room else 'N/A' }}</td>
+                        <td>
+                            {% if b.start_date and b.end_date %}
+                            {{ b.start_date.strftime('%b %d') }} — {{ b.end_date.strftime('%b %d, %Y') }}
+                            {% else %}
+                            N/A
+                            {% endif %}
+                        </td>
+                        <td><span class="badge badge-{{ b.status|lower }}">{{ b.status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <p>No bookings yet</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- My Payments -->
+    <div class="card">
+        <div class="card-header">
+            <h3>💳 Payment History</h3>
+        </div>
+        {% if my_payments %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Amount</th>
+                        <th>Method</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in my_payments %}
+                    <tr>
+                        <td>#{{ p.id }}</td>
+                        <td>${{ "%.2f"|format(p.amount) }}</td>
+                        <td>{{ p.payment_method or 'N/A' }}</td>
+                        <td>{{ p.paid_at.strftime('%b %d, %Y') if p.paid_at else 'N/A' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">💳</div>
+            <p>No payments recorded</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

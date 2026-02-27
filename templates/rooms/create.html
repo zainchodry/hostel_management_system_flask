@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Add Room — HostelMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🚪 Add New Room</h1>
+    <p>Create a room in an existing hostel</p>
+</div>
+
+<div class="form-container">
+    <div class="form-card">
+        <form method="POST" action="{{ url_for('room.create_room') }}">
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                {{ form.hostel_id.label }}
+                {{ form.hostel_id() }}
+                {% for error in form.hostel_id.errors %}
+                <div class="form-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.room_number.label }}
+                {{ form.room_number(placeholder="e.g. A-101") }}
+                {% for error in form.room_number.errors %}
+                <div class="form-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.capacity.label }}
+                {{ form.capacity(placeholder="e.g. 4") }}
+                {% for error in form.capacity.errors %}
+                <div class="form-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.available_beds.label }}
+                {{ form.available_beds(placeholder="e.g. 4") }}
+                {% for error in form.available_beds.errors %}
+                <div class="form-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.price_per_month.label }}
+                {{ form.price_per_month(placeholder="e.g. 150.00") }}
+                {% for error in form.price_per_month.errors %}
+                <div class="form-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Create Room</button>
+        </form>
+
+        <div class="auth-links mt-2">
+            <a href="{{ url_for('hostel.list_hostels') }}">← Back to Hostels</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

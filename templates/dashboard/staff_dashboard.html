@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Staff Dashboard — HostelMS{% endblock %}
+
+{% block content %}
+<div class="welcome-banner">
+    <h1>👋 Welcome, {{ current_user.name or 'Staff' }}</h1>
+    <p>Manage bookings, rooms, and student payments</p>
+</div>
+
+<!-- ── Stats Grid ─────────────────────────────────── -->
+<div class="stats-grid">
+    <div class="stat-card orange">
+        <span class="stat-icon">⏳</span>
+        <div class="stat-value">{{ stats.pending_bookings }}</div>
+        <div class="stat-label">Pending Bookings</div>
+    </div>
+    <div class="stat-card green">
+        <span class="stat-icon">✅</span>
+        <div class="stat-value">{{ stats.approved_bookings }}</div>
+        <div class="stat-label">Approved Bookings</div>
+    </div>
+    <div class="stat-card blue">
+        <span class="stat-icon">🛏️</span>
+        <div class="stat-value">{{ stats.available_beds }}</div>
+        <div class="stat-label">Available Beds</div>
+    </div>
+    <div class="stat-card purple">
+        <span class="stat-icon">👨‍🎓</span>
+        <div class="stat-value">{{ stats.total_students }}</div>
+        <div class="stat-label">Total Students</div>
+    </div>
+    <div class="stat-card green">
+        <span class="stat-icon">💰</span>
+        <div class="stat-value">${{ "%.2f"|format(stats.total_revenue) }}</div>
+        <div class="stat-label">Total Revenue</div>
+    </div>
+</div>
+
+<!-- ── Grids ──────────────────────────────────────── -->
+<div class="dashboard-grid">
+    <!-- Pending Bookings -->
+    <div class="card full-width">
+        <div class="card-header">
+            <h3>⏳ Pending Bookings</h3>
+            <a href="{{ url_for('booking_web_bp.room_booking_page') }}" class="btn btn-sm btn-primary">+ New Booking</a>
+        </div>
+        {% if pending_bookings %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Student</th>
+                        <th>Room</th>
+                        <th>Period</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in pending_bookings %}
+                    <tr>
+                        <td>#{{ b.id }}</td>
+                        <td>{{ b.student.name if b.student else 'N/A' }}</td>
+                        <td>{{ b.room.room_number if b.room else 'N/A' }}</td>
+                        <td>
+                            {% if b.start_date and b.end_date %}
+                            {{ b.start_date.strftime('%b %d') }} — {{ b.end_date.strftime('%b %d, %Y') }}
+                            {% else %}
+                            N/A
+                            {% endif %}
+                        </td>
+                        <td><span class="badge badge-pending">{{ b.status }}</span></td>
+                        <td>
+                            <div class="action-row">
+                                <form method="POST" action="{{ url_for('booking_web_bp.approve_booking', booking_id=b.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                                </form>
+                                <form method="POST" action="{{ url_for('booking_web_bp.reject_booking', booking_id=b.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">✅</div>
+            <p>No pending bookings — all caught up!</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Recent Payments -->
+    <div class="card full-width">
+        <div class="card-header">
+            <h3>💳 Recent Payments</h3>
+            <a href="{{ url_for('payment_web_bp.pay_fee_page') }}" class="btn btn-sm btn-secondary">Record Payment</a>
+        </div>
+        {% if recent_payments %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Student</th>
+                        <th>Amount</th>
+                        <th>Method</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in recent_payments %}
+                    <tr>
+                        <td>#{{ p.id }}</td>
+                        <td>{{ p.student.name if p.student else 'N/A' }}</td>
+                        <td>${{ "%.2f"|format(p.amount) }}</td>
+                        <td>{{ p.payment_method or 'N/A' }}</td>
+                        <td>{{ p.created_at.strftime('%b %d, %Y') if p.created_at else 'N/A' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">💳</div>
+            <p>No payments recorded yet</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

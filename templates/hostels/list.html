@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Hostels — HostelMS{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display:flex;align-items:center;justify-content:space-between;">
+    <div>
+        <h1>🏠 Hostels</h1>
+        <p>Manage all hostels in the system</p>
+    </div>
+    {% if current_user.role in ['ADMIN', 'STAFF'] %}
+    <a href="{{ url_for('hostel.create_hostel') }}" class="btn btn-primary">+ Add Hostel</a>
+    {% endif %}
+</div>
+
+<div class="card">
+    {% if hostels %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Address</th>
+                    <th>Total Rooms</th>
+                    <th>Created</th>
+                    {% if current_user.role in ['ADMIN', 'STAFF'] %}
+                    <th>Actions</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for h in hostels %}
+                <tr>
+                    <td>#{{ h.id }}</td>
+                    <td><strong>{{ h.name }}</strong></td>
+                    <td>{{ h.address or '—' }}</td>
+                    <td>{{ h.total_rooms or 0 }}</td>
+                    <td>{{ h.created_at.strftime('%b %d, %Y') if h.created_at else 'N/A' }}</td>
+                    {% if current_user.role in ['ADMIN', 'STAFF'] %}
+                    <td>
+                        <div class="action-row">
+                            <a href="{{ url_for('hostel.edit_hostel', hostel_id=h.id) }}" class="btn btn-sm btn-secondary">Edit</a>
+                            {% if current_user.role == 'ADMIN' %}
+                            <form method="POST" action="{{ url_for('hostel.delete_hostel', hostel_id=h.id) }}" onsubmit="return confirm('Delete this hostel?')">
+                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">🏠</div>
+        <p>No hostels have been added yet</p>
+        {% if current_user.role in ['ADMIN', 'STAFF'] %}
+        <br>
+        <a href="{{ url_for('hostel.create_hostel') }}" class="btn btn-primary">Add First Hostel</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

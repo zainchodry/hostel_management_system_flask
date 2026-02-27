@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Edit Hostel — HostelMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>✏️ Edit Hostel</h1>
+    <p>Update hostel details for <strong>{{ hostel.name }}</strong></p>
+</div>
+
+<div class="form-container">
+    <div class="form-card">
+        <form method="POST" action="{{ url_for('hostel.edit_hostel', hostel_id=hostel.id) }}">
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                {{ form.name.label }}
+                {{ form.name(placeholder="Hostel Name") }}
+                {% for error in form.name.errors %}
+                <div class="form-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.address.label }}
+                {{ form.address(placeholder="Address") }}
+                {% for error in form.address.errors %}
+                <div class="form-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.total_rooms.label }}
+                {{ form.total_rooms(placeholder="Total Rooms") }}
+                {% for error in form.total_rooms.errors %}
+                <div class="form-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Update Hostel</button>
+        </form>
+
+        <div class="auth-links mt-2">
+            <a href="{{ url_for('hostel.list_hostels') }}">← Back to Hostels</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
